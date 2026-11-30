@@ -5,13 +5,17 @@ import random
 winWidth = 600
 winHeight = 600
 
+#variabler til rotasjon
 winCenter = (winHeight/2 , winWidth/2)
 winEdge = (300, (winWidth))
 
+
+#Enemy
 class Enemy:
-    def __init__(self,x,y):
+    def __init__(self,x,y,time):
         self.x = x
         self.y = y
+        self.time = random.randint(120,180)
 
     def draw(self, screen):
         pg.draw.circle(screen, "red", (int(self.x),int(self.y)),5)
@@ -31,7 +35,7 @@ class RadarApp:
 
     def run(self):
         while self.running:
-            pg.time.delay(60)
+            pg.time.delay(60) #"Fps = Ticks"
 
             for event in pg.event.get():
                 if event.type ==pg.QUIT:
@@ -43,7 +47,7 @@ class RadarApp:
             pg.display.flip()
 
 
-
+    #Funksjon som tegner på skjermen
     def draw(self):
         text = "AN/MPQ-64F1"
         targets = (f"TG:{self.total}")
@@ -56,21 +60,32 @@ class RadarApp:
         self.screen.blit(text_surface, (10,10))
         self.screen.blit(targets_surface,(10,50))
 
+
+
+
+
+        #Bakgrunns sirkelen
         pg.draw.circle(self.screen, (0,0,0), ((winWidth/2),(winHeight/2)),(winHeight*0.45))
+
+
         radius = winHeight * 0.45
-        end = (
-            winCenter[0] + radius * math.cos(self.angle),
-            winCenter[1] + radius * math.sin(self.angle),
+        end = ( 
+            winCenter[0] + radius * math.cos(self.angle), #Horisontal kordinat
+            winCenter[1] + radius * math.sin(self.angle),   #Vertikal kordinat
         )
         pg.draw.line(self.screen, "green", winCenter, end, 1)
 
+
+        #Linjer på radaren, Avstands 
         pg.draw.circle(self.screen, "darkgreen", (winCenter), radius=(winHeight*0.45)/4, width=1)
         pg.draw.circle(self.screen, "darkgreen", (winCenter), radius=(winHeight*0.45)/2, width=1)
         pg.draw.circle(self.screen, "darkgreen", (winCenter), radius=(winHeight*0.45)*(3/4), width=1)
         pg.draw.circle(self.screen, "darkgreen", (winCenter), radius=(winHeight*0.45), width=1)
 
+        #Ytter linja
         pg.draw.line(self.screen, "green", winCenter, end, 1)
 
+        #Oppdater display
         pg.display.update()
 
         #def enemy(self,x,y,count):
