@@ -67,7 +67,7 @@ class RadarApp:
         #Bakgrunns sirkelen
         pg.draw.circle(self.screen, (0,0,0), ((winWidth/2),(winHeight/2)),(winHeight*0.45))
 
-
+       
         radius = winHeight * 0.45
         end_0 = ( 
             winCenter[0] + radius * math.cos(self.angle), #Horisontal kordinat
@@ -96,7 +96,7 @@ class RadarApp:
         pg.draw.line(self.screen, "green", end_2, end_3, 1)
 
     
-        pg.draw.line(self.screen, "green", winCenter, end_0, 1)
+
 
 
 

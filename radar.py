@@ -9,20 +9,6 @@ winHeight = 600
 winCenter = (winHeight/2 , winWidth/2)
 winEdge = (300, (winWidth))
 
-
-#Enemy
-class Enemy:
-    def __init__(self,x,y,time):
-        self.x = x
-        self.y = y
-        self.time = random.randint(120,180)
-
-    def draw(self, screen):
-        pg.draw.circle(screen, "red", (int(self.x),int(self.y)),5)
-
-
-
-
 class RadarApp:
     def __init__(self):
         pg.init()
@@ -30,8 +16,15 @@ class RadarApp:
         pg.display.set_caption("Radar")
         self.running = True
 
+        self.radius = winHeight * 0.45
         self.angle = 0
         self.total = 0
+
+        self.enemies=[]
+
+        self.text = "AN/MPQ-64F1"
+        self.targets = (f"TG:{self.total}")
+        
 
     def run(self):
         while self.running:
@@ -43,38 +36,57 @@ class RadarApp:
                     
             self.screen.fill((30,30,30))
             self.angle += 0.04
-            self.draw()
+            self.update_end()
+            self.draw_backgroud()
+            self.spawn()
+            self.draw_radar()
             pg.display.flip()
+
+    def update_end(self):
+
+        self.end = ( 
+            winCenter[0] + self.radius * math.cos(self.angle), #Horisontal kordinat
+            winCenter[1] + self.radius * math.sin(self.angle),   #Vertikal kordinat
+        )
+
+    def spawn(self):
+            if random.randint(0,30) ==30:
+                distance = random.uniform(0.1, 0.9)
+                x = winCenter[0] + (self.end[0] - winCenter[0]) * distance
+                y = winCenter[1] + (self.end[1] - winCenter[1]) * distance
+                self.enemies.append((int(x),int(y)))
+                self.total += 1
+                
+            self.time = random.uniform(120,180)
+    
+    def draw_backgroud(self):
+        pg.draw.circle(self.screen, (0,0,0), ((winWidth/2),(winHeight/2)),(winHeight*0.45))
 
 
     #Funksjon som tegner på skjermen
-    def draw(self):
-        text = "AN/MPQ-64F1"
-        targets = (f"TG:{self.total}")
+    def draw_radar(self):
+        
+      
 
         font = pg.font.SysFont("Arial", 30)
 
-        text_surface = font.render(text, True, "white")
-        targets_surface = font.render(targets, True, "white")
+        text_surface = font.render(self.text, True, "white")
+        self.targets = (f"TG:{len(self.enemies)}")
+        targets_surface = font.render(self.targets, True, "white")
 
         self.screen.blit(text_surface, (10,10))
         self.screen.blit(targets_surface,(10,50))
 
 
-
-
+        #Tegner "Enemy" fra listen "enemies"
+        for enemy in self.enemies:
+            pg.draw.circle(self.screen, "red", enemy, 5)
 
         #Bakgrunns sirkelen
-        pg.draw.circle(self.screen, (0,0,0), ((winWidth/2),(winHeight/2)),(winHeight*0.45))
+        
 
-
-        radius = winHeight * 0.45
-        end = ( 
-            winCenter[0] + radius * math.cos(self.angle), #Horisontal kordinat
-            winCenter[1] + radius * math.sin(self.angle),   #Vertikal kordinat
-        )
-        pg.draw.line(self.screen, "green", winCenter, end, 1)
-
+       
+        pg.draw.line(self.screen, "green", winCenter, self.end, 1)
 
         #Linjer på radaren, Avstands 
         pg.draw.circle(self.screen, "darkgreen", (winCenter), radius=(winHeight*0.45)/4, width=1)
@@ -83,16 +95,13 @@ class RadarApp:
         pg.draw.circle(self.screen, "darkgreen", (winCenter), radius=(winHeight*0.45), width=1)
 
         #Ytter linja
-        pg.draw.line(self.screen, "green", winCenter, end, 1)
+        pg.draw.line(self.screen, "green", winCenter, self.end, 1)
+
 
         #Oppdater display
         pg.display.update()
 
-        #def enemy(self,x,y,count):
-            #spawn randomly on the radar line, randit. 
-            #uses the (x_1,y_1) and (x_2, y_2) from the radar sweep to find out where to be placed.
-            
-
+    
     
    
 app = RadarApp()
